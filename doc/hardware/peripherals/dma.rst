@@ -78,6 +78,30 @@ for reference.
        SUSPENDED -> CONFIGURED [label=dma_stop];
    }
 
+.. _dma_api_emul_dev:
+
+DMA emulated device
+*******************
+
+The DMA emulator provides an experimental software implementation of the DMA API, so applications
+can exercise DMA transfers without depending on a hardware DMA controller.
+
+Each :dtcompatible:`zephyr,dma-emul` instance uses its own work queue to process transfers. The
+devicetree properties ``stack-size`` (required) and ``priority`` configure the stack and priority
+of the work queue thread. Transfers are performed with software memory copies in bursts, and the
+source and destination burst lengths must be equal.
+
+Unlike hardware DMA, the emulator does not implement peripheral transactions or hardware transfer
+timing. Transfer callbacks execute in the work queue thread rather than a hardware interrupt
+context. It can be used to test software that consumes the DMA API, but not to validate
+hardware-specific behavior or timing.
+
+The emulator implements transfer configuration, start, and stop. The following operations
+currently return ``-ENOSYS``: :c:func:`dma_reload()`, :c:func:`dma_suspend()`,
+:c:func:`dma_resume()`, :c:func:`dma_get_status()`, and :c:func:`dma_get_attribute()`.
+
+Main Kconfig option: :kconfig:option:`CONFIG_DMA_EMUL`.
+
 API Reference
 *************
 
